@@ -1,0 +1,18 @@
+# 构建产物与本地可执行文件（下载请见 GitHub Releases）
+app/
+releases/
+source/bin/
+macos/build/
+macos/dist/
+
+# 内部验证记录（含本机路径、内部链接，不入库）
+verification/
+
+# 内部上传脚本（含私有 file-share 凭据，不入库）
+macos/tools/up.sh
+
+# 运行时 / 系统杂项
+*.log
+*.user
+Thumbs.db
+.DS_Store

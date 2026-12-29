@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT 额度悬浮窗｜设计方案</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#192637;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:44px 28px 70px}header,.line,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font:600 13px/2 monospace;letter-spacing:1px;color:#20665d}h1{font-size:clamp(26px,4vw,40px);margin:22px 0 4px;line-height:1.4}p{margin:8px 0 16px}h2{margin:38px 0 12px;font-size:23px}h2 span{color:#187468;font:600 15px monospace;margin-right:14px}h3{font-size:17px;margin:20px 0 4px}small,footer{color:#566779;font-size:13px}button,select{cursor:pointer;color:inherit;font:inherit;font-size:14px;border:1px solid #cdd6de;border-radius:9px;padding:7px 13px;background:white}button:hover{background:#e4f6f0;color:#174c46}button:focus-visible,select:focus-visible{outline:3px solid #4097ed}nav{flex-wrap:wrap;margin:26px 0 12px;justify-content:start}nav button[aria-pressed=true]{background:#193c3b;color:white;border-color:transparent}select{margin-left:auto}.scene{background:radial-gradient(ellipse at 18% 110%,#acddce,transparent 58%),radial-gradient(ellipse at 93% 5%,#aabce8,transparent 65%),#e3ebf2;border-radius:22px;display:grid;place-items:center;min-height:368px;padding:34px 10px;position:relative}.scene>small{position:absolute;left:18px;top:9px;color:#324358;font-size:12px}
+#card{--fg:#f4f8fd;--dim:#acbfd2;--bg:#122033;--rail:#314157;--mint:#59e1ba;--warn:#ffca75;--danger:#ff9393;background:var(--bg);color:var(--fg);width:min(288px,100%);border:1px solid #ffffff24;border-radius:18px;box-shadow:0 18px 42px -12px #192e5266,0 3px 9px #14234019;padding:14px 17px;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+#card.light{--fg:#192940;--dim:#50627a;--bg:#fcfdff;--rail:#dce6ec;--mint:#007760;--warn:#9b5600;--danger:#bf303d}
+#card button{padding:0;border:0;background:transparent;color:var(--dim);min-width:32px;min-height:32px;font-size:18px}#card button:hover{background:var(--rail);color:var(--fg)}#card small{color:var(--dim);font-size:12px}.brand{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}.mark{width:18px;height:18px;border:4px solid var(--mint);border-right-color:var(--rail);border-radius:50%;transform:rotate(-33deg)}.tools{gap:0}.row{margin:14px 0}.row strong{font-size:24px;line-height:1.2;color:var(--tone)}.rail{margin:6px 0 4px;background:var(--rail);height:6px;border-radius:10px;overflow:hidden}.rail i{display:block;height:100%;background:var(--tone);border-radius:10px}.bottom{border-top:1px solid var(--rail);padding-top:9px}#card .bottom button{font-size:13px;color:var(--mint);min-height:26px}#card.mini{width:200px;padding:10px 14px}.mini .row{margin:5px 0}.mini .row strong{font-size:17px}.mini .rail,.mini .row small,.mini #detail,.mini #refresh{display:none}#more{font-size:12px;color:var(--dim);padding:8px 0} [hidden]{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #d9e1e6}th{background:#e6efee}td:first-child{width:21%;font-weight:600}a{color:#006f65}code{font-size:14px;overflow-wrap:anywhere}footer{border-top:1px solid #d9e1e6;padding-top:18px;margin-top:32px}li{margin-bottom:6px}ol{padding-left:24px}
+@media(max-width:600px){main{padding:20px 14px}select{margin-left:0}td,th{padding:9px 6px}td:first-child{width:26%}header{font-size:11px}}
+@media print{body{background:white;font-size:11pt}main{padding:0}nav,header button{display:none}.scene,table{print-color-adjust:exact}tr,.scene,li{break-inside:avoid}h2,h3{break-after:avoid}h2{margin:18px 0 8px}.scene{min-height:330px}a{color:inherit}}
+</style>
+<main>
+<header>WINDOWS　/　设计评审稿　V1.0 <button onclick="window.print()">打印 / 存为 PDF</button></header>
+<h1>ChatGPT 额度悬浮窗</h1>
+<p>桌面上随时看清三个信息：正在监控哪个账号、哪个周期的额度快用完了、何时重置。独立运行，可与 OpenCode Go 并排放置。</p>
+<nav aria-label="预览设置"><button id="full" aria-pressed="true">标准卡片</button><button id="mini" aria-pressed="false">迷你卡片</button><button id="theme">切换浅色</button><select id="state" aria-label="模拟状态"><option value="normal">双周期 · 正常</option><option value="low">周额度告急</option><option value="week">仅周额度</option><option value="stale">离线 · 旧数据</option><option value="pending">等待重置确认</option><option value="unknown">额度范围待核对</option><option value="out">未登录</option></select></nav>
+<div class="scene"><small>交互预览　/　模拟数据</small>
+<div id="card"><div class="line"><div class="brand"><i class="mark"></i>ChatGPT</div><div class="tools"><button id="refresh" title="模拟刷新" aria-label="模拟刷新">↻</button><button id="size" title="收起" aria-label="收起">−</button></div></div>
+<small id="who"></small><div id="rows"></div>
+<div class="line bottom"><small id="status" aria-live="polite"></small><button id="detail" aria-expanded="false">详情 ›</button></div><div hidden id="more"></div></div></div>
+<small>可试用卡片上的刷新、收起和详情按钮。右上方下拉框可模拟不同套餐与异常情况。原型离线运行，不连接本机账号。</small>
+<h2><span>01</span>如何与现有悬浮窗配合</h2>
+<p>本机 OpenCode Go 小工具的完整卡片为 252 × 188，迷你卡片为 126 × 96，迷你模式突出 5 小时已用量。新卡片保留双击刷新、悬停详情、右键菜单和置顶习惯。两款工具并排时，所有新进度条都明确标注“剩余”，防止把已用和剩余看反。</p>
+<table><tr><th>场景</th><th>建议行为</th></tr>
+<tr><td>日常工作</td><td>默认标准宽 288 DIP，迷你宽 200 DIP，高度随内容变化。迷你模式保留账号简称、全部主周期和更新状态。只有周额度时自动收短。点击右上角加减号切换，保持靠屏幕边缘的一侧固定。</td></tr>
+<tr><td>查看详情</td><td>悬停 400 毫秒显示临时面板，移入面板时保持打开。点击“详情”固定，再点或按 Esc 关闭。显示已用、剩余、当地重置日期和时间、数据来源与上次成功时间。迷你模式单击主体展开。</td></tr>
+<tr><td>移动和收纳</td><td>拖动标题栏，距工作区边缘 12 DIP 时吸附。首次放在右侧空位，与旧窗留 12 DIP 间距。记忆各显示器位置，拔屏后回到主屏。右键可锁定位置、取消置顶、隐藏到托盘或退出。</td></tr>
+<tr><td>刷新和提醒</td><td>点击刷新、双击空白区或窗口聚焦时按 F5。每个周期剩余首次降至 20% 和 5% 时分别提醒一次，附周期和重置时间。静音时仅改变文字与颜色。过期数据不触发提醒。</td></tr></table>
+<h3>外观与可读性</h3>
+<p>默认跟随 Windows 深浅色。深色底用 #122033，正常用薄荷绿，偏低用琥珀色，告急用珊瑚红，并保留状态文字。采用微软雅黑与 Segoe UI 等宽数字，百分比 24 DIP，圆角 18 DIP。支持键盘焦点、高对比度与减少动画。</p>
+<h2><span>02</span>账号与额度如何核对</h2>
+<p><b>首次使用先核对账号。</b>本机已检测到 Codex CLI 0.177.4。建议用它读取当前登录身份，展示脱敏邮箱和套餐，提示用户在 ChatGPT 的“设置 → 用量”核对账号、工作区、剩余比例及重置时间。浏览器、桌面端和命令行可能登录不同账号。原型中的账号与数字均为虚构。</p>
+<p>OpenAI 正在为部分套餐启用 ChatGPT 与 Codex 共享用量。官方列出的 Plus 和 Business Standard 有 5 小时与周额度，部分 Pro 和 Business Premium 只有周额度。以实际返回的周期为准。百分比无法换算成固定的对话次数、图片张数或语音分钟数。API 费用、额外点数与订阅额度分开处理。</p>
+<table><tr><th>核对结果</th><th>用户看到什么</th></tr>
+<tr><td>范围一致</td><td>同一账号和工作区经核对确认共享后，标注“共享额度”。详情列出来源与确认日期。身份、套餐或额度类别变化后重新核对。</td></tr>
+<tr><td>尚未确认</td><td>明确显示“Codex 额度 · 待核对”。若只识别到 Codex 数据，保留该名称。账号不符时隐藏数值，引导到官方客户端切换后刷新。首版不代用户切号。</td></tr>
+<tr><td>无法读取</td><td>未登录、仅 API Key、缺少 CLI 或客户端不兼容时显示具体原因及操作提示，提供“重试”和官方用量页导航说明。未知数值用长横线，绝不填成 0%。</td></tr></table>
+<h2><span>03</span>Windows 实现建议</h2>
+<h3>独立进程与隐私</h3>
+<p>采用 C#、WPF 和系统托盘，发布为独立 Windows 应用。单实例运行，开机启动默认关闭。配置写入独立的本地应用数据目录，只保存窗口、主题、提醒偏好与必要的匿名核对标识。邮箱默认脱敏，演示模式隐藏身份。用量只驻留内存，退出清空。不读取浏览器 Cookie、令牌文件或聊天内容，不修改 OpenCode Go。</p>
+<h3>读取与计算</h3>
+<ol><li>通过标准输入输出连接本机 <code>codex app-server</code>，完成初始化后调用 <code>account/read</code>，设置 <code>refreshToken=false</code>。仅在 ChatGPT 登录方式下继续。身份变化立即清空旧数据，丢弃旧请求的延迟响应。</li>
+<li>调用 <code>account/rateLimits/read</code>，优先按 <code>rateLimitsByLimitId</code> 区分额度类别，缺失时回退到 <code>rateLimits</code>。同一类别只显示一次。额外类别列入详情，不累加不同类别的百分比。</li>
+<li>按 <code>windowDurationMins</code> 生成周期名。剩余百分比取 100 减 <code>usedPercent</code>，限制在 0 到 100 之间，正数不足 1% 显示“&lt;1%”。用 <code>resetsAt</code> 的 Unix 秒数转换为本地时间，缺少时间则标注“重置时间未知”。</li></ol>
+<h3>更新与离线处理</h3>
+<p>启动、恢复唤醒和手动刷新时核对身份并拉取用量。监听 <code>account/rateLimits/updated</code>，可见时每 5 分钟补查，隐藏时每 15 分钟补查。请求合并，手动刷新间隔 10 秒。失败后标出旧数据时间，按 1、2、5、15 分钟重试，服务端要求等待时优先遵守。过重置点先显示“待确认”，成功获取新值后再更新，禁止自动补满。</p>
+<h2><span>04</span>开发顺序与验收</h2>
+<table><tr><th>阶段</th><th>通过标准</th></tr>
+<tr><td>先验证数据</td><td>在同一账号、同一工作区、无新增消耗时，与官方用量页连续核对两次。显示误差不超过 1 个百分点，重置时间精确到分钟。若无法验证共享范围，保留来源标签并说明限制。</td></tr>
+<tr><td>再实现窗口</td><td>标准与迷你模式均可辨认账号和周期。测试单周、双周期、临界值、断网、重置、切号与未登录。切号后不得残留上一账号的数字，断网不得误报额度耗尽。</td></tr>
+<tr><td>最后验证共存</td><td>在 100%、125%、150%、200% 缩放及双屏下无裁切。两款工具可分别启动、移动、刷新及退出。重启恢复位置，托盘可找回窗口，退出后释放自建子进程。</td></tr></table>
+<footer>设计依据　2026-12-19　｜　本机 OpenCode Go 界面代码与 Codex CLI 版本检查<br>
+<a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits">OpenAI 帮助中心：共享用量与重置周期</a>　　<a href="https://developers.openai.com/codex/app-server/">Codex App Server：账号与额度接口</a><br>本稿仅供评审。尚未读取真实用量、启动监控服务或更改桌面设置。</footer></main>
+<script>
+const $=id=>document.getElementById(id),card=$('card')
+let small=false
+function mode(v){small=v;card.classList.toggle('mini',v);$('mini').setAttribute('aria-pressed',v);$('full').setAttribute('aria-pressed',!v);$('size').textContent=v?'+':'−';$('size').title=v?'展开':'收起';$('size').setAttribute('aria-label',$('size').title);draw()}
+function draw(){
+const s=$('state').value,low=s==='low',week=s==='week',out=s==='out',old=s==='stale',pending=s==='pending',un=s==='unknown'
+$('who').textContent=out?'未登录 ChatGPT':(small?'林舟': 'li***@example.com')+' / '+(week?'Pro 100':'Plus')+(un?'':' / 共享额度')
+let data=week?[]:[['5 小时',pending?null:68,'今天 18:40']]
+data.push(['本周',low?4:32,'周一 09:00'])
+$('rows').innerHTML=out?'<p>请在 Codex 登录后刷新</p>':data.map(([label,n,time])=>'<div class="row" style="--tone:var(--'+(old||n===null?'dim':n<=5?'danger':n<=20?'warn':'mint')+')"><div class="line"><span>'+label+'剩余</span><strong>'+(n===null?'—':n+'%')+'</strong></div><div class="rail"><i style="width:'+(n||0)+'%"></i></div><small>'+(n===null?'已到重置时间，等待确认':time+' 重置')+'</small></div>').join('')
+$('status').textContent=out?'等待登录':old?'离线，数据来自 14:20':pending?'重置待确认':un?'Codex 额度 · 待核对':low?'周额度告急':'刚刚更新'
+$('more').hidden=true;$('detail').setAttribute('aria-expanded',false);$('detail').textContent='详情 ›'
+$('more').textContent=out?'登录时请选择 ChatGPT 账号。':(un?'请到 ChatGPT 设置 → 用量核对。':'来源：Codex App Server（模拟）')+' '+data.map(([l,n])=>l+(n===null?'待确认':'已用 '+(100-n)+'%')).join('，')
+}
+$('state').onchange=draw;$('mini').onclick=()=>mode(true);$('full').onclick=()=>mode(false);$('size').onclick=()=>mode(!small)
+$('theme').onclick=()=>{$('theme').textContent=card.classList.toggle('light')?'切换深色':'切换浅色'}
+$('detail').onclick=()=>{let m=$('more');m.hidden=!m.hidden;$('detail').textContent=m.hidden?'详情 ›':'收起 ‹';$('detail').setAttribute('aria-expanded',!m.hidden)}
+$('refresh').onclick=()=>{$('status').textContent='模拟刷新中…';setTimeout(draw,650)}
+card.onclick=e=>{if(small&&!e.target.closest('button'))mode(false)}
+document.onkeydown=e=>{if(e.key==='Escape'&&!$('more').hidden)$('detail').click()}
+draw()
+</script></html>

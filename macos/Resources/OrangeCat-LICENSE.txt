@@ -1,0 +1,5 @@
+OrangeCat.glb is "animal_cat.glb" by Vuena, from Free Low-Poly Animals (CC0).
+Source: https://github.com/Vuena/free-low-poly-animals-cc0/blob/main/GLB/animal_cat.glb
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+The original model file is included unchanged. ChatGPTQuota selects its low-poly mesh
+and adds a dance using the model's skeleton at runtime.

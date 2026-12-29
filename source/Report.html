@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ChatGPT 额度用量报告</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#102630;--muted:#536674;--line:#dce6ea;--navy:#102933;--teal:#007b68;--blue:#345bb9;--violet:#87539b;--soft:#e4f4ed;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,.plot:focus-visible{outline:3px solid #288478;outline-offset:3px}
+.mast{background:radial-gradient(ellipse at 83% -40%,#25796b 0,transparent 63%),var(--navy);color:#f5fffc;padding:28px 24px 75px}.wrap{max-width:1216px;margin:auto}.mast-top,.mast-info,.section-head,.tools,.table-tools,.pager,.line-key{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.product{display:flex;align-items:center;gap:10px;color:#c5e6df;font-size:14px;font-weight:650}.mark{width:15px;height:15px;border:3px solid #7fe6bd;border-right-color:#63a59a66;border-radius:50%;transform:rotate(-32deg)}
+h1{margin:24px 0 4px;font-size:clamp(33px,5vw,53px);font-weight:690;line-height:1.15;letter-spacing:-.055em}.mast-info p{margin:6px 0 0;color:#c2d9d8;font-size:14px}.mast-info{align-items:end}.stamp{color:#c2d9d8;font-size:13px;white-space:nowrap}.pill{padding:5px 11px;border:1px solid #7ec2b35c;border-radius:18px;color:#d9f7ec;font-size:12px;white-space:nowrap}
+main{margin:-43px auto 0!important;padding:0 24px 48px}.panel{background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 10px 30px #3054630a}.filters{padding:16px 20px;margin-bottom:16px}.tools{flex-wrap:wrap}.group{display:flex;gap:3px;flex-wrap:wrap;padding:3px;border-radius:10px;background:#edf2f4}.choice,.action,.select{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:7px 11px;font-size:13px;min-height:34px;white-space:nowrap}.choice:hover,.action:hover{color:var(--teal);background:#ecf6f2}.choice[aria-pressed=true]{color:var(--teal);background:#fff;border-color:#d5e3e0;box-shadow:0 2px 4px #132f3910;font-weight:700}.action,.select{border-color:var(--line);background:#fff;color:var(--ink)}.action:disabled{opacity:.5;cursor:default}.table-tools .action{background:var(--navy);border-color:var(--navy);color:#fff}.table-tools .action:disabled{background:#526977}
+.filter-label{font-size:13px;color:var(--muted);margin-right:7px}.period-filter{display:flex;align-items:center;gap:4px}.custom{padding-top:12px;display:flex;gap:10px;align-items:end;flex-wrap:wrap}.custom label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.custom input{padding:5px 8px;border-radius:7px;border:1px solid var(--line);min-height:35px;color:var(--ink)}
+.hint,.subhead,.fine,.error{color:var(--muted);font-size:13px;line-height:1.65}.hint{margin:8px 0 0;min-height:21px}.error{color:#ad352e}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(256px,1fr));gap:14px;margin:0 0 16px}.metric{padding:19px 21px;--accent:var(--teal)}.metric-head,.metric-base,.cap-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}.metric h2{font-size:16px;margin:0;font-weight:680}.metric .dot,.line-key .dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--accent);margin-right:7px}.metric-base{margin-top:12px;align-items:baseline;justify-content:flex-start}.metric strong{font-weight:710;font-size:43px;line-height:1.1;letter-spacing:-.055em}.metric-base span{font-size:13px;color:var(--muted)}.bar{height:6px;margin:13px 0 8px;background:#e7eef0;border-radius:6px;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent);border-radius:6px}.cap-meta{font-size:12px;color:var(--muted);margin-bottom:14px}.metric dl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0;padding-top:11px;border-top:1px solid var(--line)}dt{font-size:12px;color:var(--muted)}dd{font-weight:650;margin:4px 0 0;font-size:15px}.chart-section,.data-section{padding:20px 22px;margin-bottom:16px}.section-head{align-items:start}h2{font-size:21px;letter-spacing:-.025em;margin:0}.subhead{margin:4px 0 0}.plot{height:318px;position:relative;margin-top:10px;touch-action:pan-y;outline-offset:0}.plot canvas{width:100%;height:100%;display:block}.focus-line{position:absolute;width:1px;background:#5a7989;pointer-events:none}.focus-dot{position:absolute;width:10px;height:10px;border:2px solid #fff;box-shadow:0 0 0 1px currentColor;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.tooltip{position:absolute;pointer-events:none;padding:9px 13px;background:#102933;color:#f5fffc;border-radius:9px;font-size:12px;line-height:1.7;z-index:2;min-width:120px;box-shadow:0 6px 18px #10293325;white-space:nowrap}.tooltip strong{display:block;font-weight:650;color:#b8ded6}.empty{position:absolute;inset:8px 4px 35px 46px;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;pointer-events:none}.line-key{justify-content:flex-start;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:3px;min-height:24px}.line-key .key-item{white-space:nowrap}.fine{margin:10px 0 0}.data-section{padding-bottom:14px}.table-tools{margin:13px 0 7px;flex-wrap:wrap}.table-scroller{overflow:auto;width:100%}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left;white-space:nowrap}th,td{padding:10px 9px;border-bottom:1px solid #edf1f3}th{background:#f0f5f6;font-weight:620;color:#425c6b}tr:hover td{background:#f7fbfa}th.n,td.n{text-align:right}td.up{color:var(--teal);font-weight:650}.pager{margin-top:10px;flex-wrap:wrap}.pager p{margin:0}.table-empty{text-align:center;color:var(--muted);padding:25px}.foot{padding:1px 6px;margin-top:7px}.foot p{margin:3px 0}
+[hidden]{display:none!important}
+@media(max-width:660px){.mast{padding:21px 13px 65px}.mast-info{align-items:start;flex-direction:column;gap:4px}.mast-info p{margin-bottom:0}main{padding:0 9px 30px;margin-top:-36px!important}.filters,.chart-section,.data-section{padding:13px 11px}.metric{padding:14px 15px}.cards{grid-template-columns:1fr;gap:9px}.plot{height:252px}.group .choice{padding:5px 7px}.section-head{gap:5px}.section-head h2{font-size:19px}.stamp{white-space:normal}.table-tools{justify-content:start}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="mast-top"><div class="product"><i class="mark" aria-hidden="true"></i>ChatGPT 额度悬浮窗</div><span class="pill" id="tag">本机快照</span></div>
+  <div class="mast-info"><div><h1>额度用量报告</h1><p id="coverage">正在读取本地采样</p></div><div class="stamp" id="asof"></div></div>
+</div></header>
+<main class="wrap">
+  <section class="panel filters" aria-label="报告筛选">
+    <div class="tools">
+      <div class="group" id="ranges" aria-label="统计范围">
+        <button class="choice" type="button" data-range="5">5 小时</button><button class="choice" type="button" data-range="24">24 小时</button>
+        <button class="choice" type="button" data-range="72">3 天</button><button class="choice" type="button" data-range="168">7 天</button>
+        <button class="choice" type="button" data-range="336">14 天</button><button class="choice" type="button" data-range="720">30 天</button>
+        <button class="choice" type="button" data-range="custom">自定义</button>
+      </div>
+      <label class="period-filter"><span class="filter-label">额度周期</span><select class="select" id="period" aria-label="额度周期"></select></label>
+    </div>
+    <form class="custom" id="custom" hidden><label>起点<input id="from" type="datetime-local" required></label><label>终点<input id="to" type="datetime-local" required></label><button type="submit" class="action">应用范围</button><span id="rangeError" class="error" role="alert"></span></form>
+    <p class="hint" id="windowSummary" aria-live="polite"></p>
+  </section>
+  <section class="cards" id="cards" aria-label="额度结果"></section>
+  <section class="panel chart-section">
+    <div class="section-head">
+      <div><h2>用量走势</h2><p class="subhead" id="chartSummary"></p></div>
+      <div class="group" aria-label="图表指标"><button type="button" id="used" class="choice" aria-pressed="true">已用</button><button type="button" id="left" class="choice" aria-pressed="false">剩余</button></div>
+    </div>
+    <div class="plot" id="plot" tabindex="0" aria-label="额度趋势图，使用左右方向键切换采样点">
+      <canvas id="chart" aria-hidden="true"></canvas><div id="emptyChart" class="empty" hidden></div>
+      <div id="focusLine" class="focus-line" hidden></div><div id="focusDots"></div><div id="tooltip" class="tooltip" hidden></div>
+    </div>
+    <div class="line-key" id="keys"></div>
+  </section>
+  <section class="panel data-section">
+    <div class="section-head"><div><h2>用量记录</h2><p class="subhead" id="tableSummary"></p></div><div class="group" aria-label="表格视图"><button id="daily" type="button" class="choice" aria-pressed="true">按日汇总</button><button id="raw" type="button" class="choice" aria-pressed="false">采样明细</button></div></div>
+    <div class="table-tools">
+      <label class="period-filter"><span class="filter-label">排序</span><select id="sort" class="select"><option value="desc">最新在前</option><option value="asc">最早在前</option></select></label>
+      <button id="export" type="button" class="action">导出当前表格 CSV</button>
+    </div>
+    <div class="table-scroller"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="pager"><p class="fine" id="pages" aria-live="polite"></p><div><button id="back" type="button" class="action">上一页</button> <button id="next" type="button" class="action">下一页</button></div></div>
+  </section>
+  <footer class="foot fine">
+    <p>已观测增长为连续采样中同一额度窗口的正向变化之和，以百分点计。断采和重置之间的变化不计入。该数字用于观察额度变化。</p>
+    <p>报告使用本机采样和浏览器所在地时间。返回悬浮窗重新打开报告可取得最新快照。</p>
+  </footer>
+</main>
+<script id="payload" type="application/octet-stream">__REPORT_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const payload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($("payload").textContent.trim()), c => c.charCodeAt(0))));
+const palettes = ["#007b68", "#345bb9", "#87539b", "#a85e10"];
+const seconds = 3600, pointGap = 22 * 60, pageSize = 18;
+const state = {hours:24, from:0, to:payload.generated, period:"all", metric:"used", table:"daily", sort:"desc", page:0};
+let view, bounds, cursor = -1;
+const periodName = m => m === 300 ? "5 小时" : m === 10080 ? "周额度" : m % 1440 === 0 ? m / 1440 + " 天" : m % 60 === 0 ? m / 60 + " 小时" : m + " 分钟";
+const color = m => palettes[Math.max(0,payload.periods.indexOf(m)) % palettes.length];
+const numeric = n => Number(n.toFixed(1)).toString();
+const pct = n => n == null ? "—" : n > 0 && n < 1 ? "<1%" : n > 99 && n < 100 ? ">99%" : numeric(n) + "%";
+const plus = n => n == null ? "—" : (n > 0 ? "+" : "") + numeric(n) + " pp";
+const date = t => new Date(t * 1000);
+const pad = n => String(n).padStart(2,"0");
+function local(t, type) {
+  if (t == null) return "—";
+  const d = date(t), day = pad(d.getMonth()+1) + "-" + pad(d.getDate()), hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  if (type === "hm") return hm;
+  if (type === "shortDay") return day;
+  if (type === "day") return d.getFullYear() + "-" + day;
+  if (type === "input") return d.getFullYear() + "-" + day + "T" + hm;
+  return day + " " + hm + (type === "seconds" ? ":" + pad(d.getSeconds()) : "");
+}
+function add(parent, tag, cls, value) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (value != null) node.textContent = value;
+  parent.append(node);
+  return node;
+}
+function pressed(id, on) { $(id).setAttribute("aria-pressed",on); }
+function measure(rows) {
+  return rows.reduce((a,r) => {
+    a.peak = a.peak == null ? r.u : Math.max(a.peak,r.u);
+    a.growth += Math.max(0,r.delta || 0);
+    a.count++;
+    return a;
+  }, {peak:null,growth:0,count:0});
+}
+function calculate() {
+  const end = state.to, start = state.hours === "custom" ? state.from : end - state.hours * seconds;
+  const periods = state.period === "all" ? payload.periods : [Number(state.period)];
+  const batch = payload.samples.filter(s => s.t >= start && s.t <= end);
+  const byPeriod = new Map(periods.map(m => [m,[]])), previous = new Map(), rows = [], ticks = [];
+  for (const sample of batch) {
+    const values = [];
+    const present = new Set();
+    for (const [m,u,reset] of sample.r) {
+      if (!byPeriod.has(m)) continue;
+      present.add(m);
+      const before = previous.get(m);
+      const adjacent = before && sample.t - before.t <= pointGap;
+      const continuous = Boolean(adjacent && reset === before.reset && (reset != null || u >= before.u));
+      const r = {t:sample.t,m,u,reset,continuous,delta:continuous ? u - before.u : null,
+        rollover:Boolean(adjacent && reset != null && before.reset != null && reset !== before.reset)};
+      previous.set(m,r);
+      byPeriod.get(m).push(r);
+      rows.push(r);
+      values.push(r);
+    }
+    periods.forEach(m => { if (!present.has(m)) previous.delete(m); });
+    if (values.length) ticks.push({t:sample.t,values});
+  }
+  return {start,end,periods,byPeriod,rows,ticks};
+}
+function cards() {
+  const container = $("cards");
+  container.replaceChildren();
+  for (const m of view.periods) {
+    const series = view.byPeriod.get(m), stats = measure(series), current = payload.current.find(x => x[0] === m);
+    const used = current?.[1], reset = current?.[2];
+    const card = add(container,"article","panel metric");
+    card.style.setProperty("--accent",color(m));
+    const heading = add(card,"div","metric-head"), title = add(heading,"h2");
+    add(title,"span","dot"); title.append(periodName(m));
+    const present = add(heading,"span","fine",payload.stale ? "上次读数" : "快照读数");
+    present.style.margin = "0";
+    const base = add(card,"div","metric-base");
+    add(base,"strong",null,pct(used == null ? null : 100 - used));
+    add(base,"span",null,"剩余");
+    const bar = add(card,"div","bar");
+    add(bar,"span").style.width = (used == null ? 0 : used) + "%";
+    const meta = add(card,"div","cap-meta");
+    add(meta,"span",null,"已用 " + pct(used));
+    add(meta,"span",null,reset == null ? "重置时间未知" : reset <= payload.generated ? "重置待确认" : local(reset) + " 重置");
+    const grid = add(card,"dl");
+    [["区间峰值",pct(stats.peak)],["已观测增长",series.some(r=>r.delta!=null) ? plus(stats.growth) : "—"],["采样",String(stats.count)]].forEach(([name,value]) => {
+      const stat = add(grid,"div"); add(stat,"dt",null,name); add(stat,"dd",null,value);
+    });
+  }
+}
+function draw() {
+  clearCursor();
+  const canvas = $("chart"), size = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!size.width || !size.height) return;
+  canvas.width = Math.round(size.width * dpr);
+  canvas.height = Math.round(size.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr,dpr);
+  const l=46, r=size.width-15, top=13, bottom=size.height-36;
+  bounds = {l,r,top,bottom,x:t => l + (r-l) * (t-view.start) / Math.max(1,view.end-view.start),
+    y:u => bottom - (bottom-top) * (state.metric === "used" ? u : 100-u) / 100};
+  ctx.font = '11px "Segoe UI", "Microsoft YaHei UI", sans-serif';
+  ctx.fillStyle = "#536674";
+  ctx.strokeStyle = "#e5edf0";
+  ctx.lineWidth = 1;
+  ctx.textAlign = "right";
+  for (const level of [0,25,50,75,100]) {
+    const y = bottom - (bottom-top) * level / 100;
+    ctx.beginPath(); ctx.moveTo(l,y); ctx.lineTo(r,y); ctx.stroke();
+    ctx.fillText(level + "%",l-8,y+4);
+  }
+  const columns = size.width < 600 ? 3 : 6, span = view.end - view.start;
+  for (let i=0;i<=columns;i++) {
+    const t = view.start + span*i/columns, x = bounds.x(t);
+    ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,bottom); ctx.stroke();
+    ctx.textAlign = i === 0 ? "left" : i === columns ? "right" : "center";
+    const stamp = span > 3*86400 ? local(t,"shortDay") : span <= 12*seconds || (span <= 24*seconds && i !== 0) ? local(t,"hm") : local(t);
+    ctx.fillText(stamp,x,bottom+21);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(l-4,top-4,r-l+8,bottom-top+8); ctx.clip();
+  for (const m of view.periods) {
+    const series = view.byPeriod.get(m), pigment = color(m);
+    let points = [];
+    const gradient = ctx.createLinearGradient(0,top,0,bottom);
+    gradient.addColorStop(0,pigment + "29");
+    gradient.addColorStop(1,pigment + "03");
+    for (const row of series) {
+      if (!row.continuous && points.length) { drawSegment(ctx,points,pigment,gradient,bottom); points = []; }
+      points.push([bounds.x(row.t),bounds.y(row.u)]);
+    }
+    if (points.length) drawSegment(ctx,points,pigment,gradient,bottom);
+  }
+  ctx.restore();
+  $("emptyChart").hidden = view.rows.length > 0;
+  $("emptyChart").textContent = "此范围内没有采样，试试扩大时间范围";
+}
+function drawSegment(ctx,points,pigment,gradient,bottom) {
+  const [x,y] = points[0];
+  if (points.length === 1) {
+    ctx.fillStyle=pigment;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  for (const [px,py] of points.slice(1)) ctx.lineTo(px,py);
+  ctx.strokeStyle=pigment;
+  ctx.lineWidth=2;
+  ctx.lineJoin="round";
+  ctx.stroke();
+  ctx.lineTo(points.at(-1)[0],bottom);ctx.lineTo(x,bottom);ctx.closePath();
+  ctx.fillStyle=gradient;ctx.fill();
+}
+function clearCursor() {
+  cursor = -1;
+  $("focusLine").hidden = $("tooltip").hidden = true;
+  $("focusDots").replaceChildren();
+}
+function showCursor(index) {
+  const entry = view.ticks[index];
+  if (!entry || !bounds) return;
+  cursor = index;
+  const x = bounds.x(entry.t), line = $("focusLine"), tip = $("tooltip"), dots = $("focusDots");
+  line.hidden = tip.hidden = false;
+  Object.assign(line.style,{left:x+"px",top:bounds.top+"px",height:(bounds.bottom-bounds.top)+"px"});
+  tip.replaceChildren();
+  add(tip,"strong",null,local(entry.t,"seconds"));
+  dots.replaceChildren();
+  for (const row of entry.values) {
+    add(tip,"div",null,periodName(row.m) + "　" + (state.metric === "used" ? "已用 " + pct(row.u) : "剩余 " + pct(100-row.u)));
+    Object.assign(add(dots,"span","focus-dot").style,{left:x+"px",top:bounds.y(row.u)+"px",background:color(row.m),color:color(row.m)});
+  }
+  tip.style.left = Math.max(2,Math.min($("plot").clientWidth-tip.offsetWidth-2,x+13))+"px";
+  tip.style.top = "5px";
+}
+function nearest(x) {
+  const ticks = view.ticks;
+  if (!ticks.length || !bounds) return -1;
+  const t=view.start+(view.end-view.start)*(x-bounds.l)/(bounds.r-bounds.l);
+  let lo=0, hi=ticks.length;
+  while (lo<hi) {const mid=(lo+hi)>>1;if(ticks[mid].t<t) lo=mid+1; else hi=mid;}
+  if (lo>0 && (lo===ticks.length || t-ticks[lo-1].t <= ticks[lo].t-t)) lo--;
+  return lo;
+}
+function dataRows() {
+  if (state.table === "raw") return view.rows.map(r => ({time:r.t,m:r.m,values:[local(r.t,"seconds"),periodName(r.m),pct(r.u),pct(100-r.u),
+    r.rollover ? "窗口变化" : plus(r.delta),local(r.reset)], positive:r.delta>0}));
+  const groups = new Map();
+  for (const row of view.rows) {
+    const day = local(row.t,"day"), key = day + "/" + row.m;
+    if (!groups.has(key)) groups.set(key,{day,m:row.m,time:date(row.t).setHours(0,0,0,0)/1000,rows:[]});
+    groups.get(key).rows.push(row);
+  }
+  return Array.from(groups.values(),g => {
+    const summary = measure(g.rows);
+    return {time:g.time,m:g.m,values:[g.day,periodName(g.m),pct(g.rows[0].u),pct(g.rows.at(-1).u),
+      pct(summary.peak),g.rows.some(r=>r.delta!=null) ? plus(summary.growth) : "—",String(summary.count)],positive:summary.growth>0};
+  });
+}
+function tableModel() {
+  const detail = state.table === "raw";
+  const columns = detail ? ["采样时间","周期","已用","剩余","较上次","下次重置"] :
+    ["日期","周期","首个读数","最后读数","已用峰值","已观测增长","采样"];
+  const order = state.sort === "asc" ? 1 : -1;
+  return {detail,columns,rows:dataRows().sort((a,b) => order*(a.time-b.time) || a.m-b.m)};
+}
+function table() {
+  const {detail,columns,rows} = tableModel();
+  const thead=$("thead"), tbody=$("tbody");
+  thead.replaceChildren(); tbody.replaceChildren();
+  const header=add(thead,"tr"), change=detail ? 4 : 5;
+  columns.forEach((c,i) => {const th=add(header,"th",i>=2 ? "n" : "",c);th.scope="col";});
+  const count=Math.max(1,Math.ceil(rows.length/pageSize));
+  state.page=Math.min(state.page,count-1);
+  if (!rows.length) add(add(tbody,"tr"),"td","table-empty","此范围内没有用量记录").colSpan=columns.length;
+  for (const {values,positive} of rows.slice(state.page*pageSize,(state.page+1)*pageSize)) {
+    const row=add(tbody,"tr");
+    values.forEach((value,i) => add(row,"td",(i>=2 ? "n" : "")+(i===change && positive ? " up" : ""),value));
+  }
+  $("pages").textContent = rows.length ? "第 " + (state.page+1) + " / " + count + " 页，共 " + rows.length + " 条" : "0 条";
+  $("back").disabled = state.page===0;
+  $("next").disabled = state.page>=count-1;
+  $("export").disabled = !rows.length;
+  $("tableSummary").textContent = detail ? "逐条查看剩余百分比、变化和接口返回的重置时间" : "按本地日期汇总采样，横跨多天的范围可用此处对比";
+  pressed("raw",detail); pressed("daily",!detail);
+}
+function exportCsv() {
+  const {columns,rows}=tableModel();
+  const csv=[columns].concat(rows.map(r=>r.values)).map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+  const link=add(document.body,"a");link.href=url;link.download="ChatGPT-额度-"+(state.table==="raw" ? "采样明细" : "按日汇总")+".csv";
+  link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function render() {
+  view=calculate();
+  const ticks=view.ticks;
+  document.querySelectorAll("[data-range]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.range===String(state.hours)));
+  $("windowSummary").textContent=local(view.start)+" 至 "+local(view.end)+"　·　"+ticks.length+" 次采样"+
+    (ticks.length>0 ? "　·　覆盖 "+local(ticks[0].t)+" 至 "+local(ticks.at(-1).t) : "");
+  $("chartSummary").textContent=ticks.length<=1 ? "有更多采样后会逐步形成曲线" : "重置或采样中断处断开，可悬停或按方向键查看采样值";
+  $("keys").replaceChildren();
+  view.periods.forEach(m=>{
+    const element=add($("keys"),"span","key-item");
+    element.style.setProperty("--accent",color(m));add(element,"i","dot");element.append(periodName(m));
+  });
+  cards(); table(); draw();
+}
+function initialize() {
+  $("tag").textContent=payload.demo ? "模拟数据" : payload.stale ? "离线快照" : "本机快照";
+  $("coverage").textContent="来源 "+payload.source+"　·　最多保留 "+payload.retention+" 天采样";
+  $("asof").textContent="末次读取　"+local(payload.fetched,"seconds");
+  const picker=$("period");
+  const option=add(picker,"option",null,"全部周期");option.value="all";
+  payload.periods.forEach(m=>{ const item=add(picker,"option",null,periodName(m));item.value=m; });
+  picker.onchange=()=>{state.period=picker.value;state.page=0;render();};
+  $("ranges").onclick=e=>{
+    const button=e.target.closest("button[data-range]");
+    if(!button) return;
+    const desired=button.dataset.range;
+    $("custom").hidden=desired!=="custom";
+    $("rangeError").textContent="";
+    if(desired==="custom"){
+      $("from").value=local(view.start,"input");
+      $("to").value=local(view.end,"input");
+      $("from").focus();
+      return;
+    }
+    state.hours=Number(desired);state.to=payload.generated;state.page=0;render();
+  };
+  $("custom").onsubmit=e=>{
+    e.preventDefault();
+    const start=new Date($("from").value).getTime()/1000, end=new Date($("to").value).getTime()/1000+59;
+    if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end){$("rangeError").textContent="起点必须早于终点。";return;}
+    $("rangeError").textContent="";state.hours="custom";state.from=start;state.to=end;state.page=0;render();
+  };
+  for (const metric of ["used","left"]) $(metric).onclick=()=>{state.metric=metric;pressed("used",metric==="used");pressed("left",metric==="left");draw();};
+  for (const kind of ["daily","raw"]) $(kind).onclick=()=>{state.table=kind;state.page=0;table();};
+  $("sort").onchange=e=>{state.sort=e.target.value;state.page=0;table();};
+  $("back").onclick=()=>{state.page--;table();};$("next").onclick=()=>{state.page++;table();};
+  $("export").onclick=exportCsv;
+  const plot=$("plot");
+  function point(e) {
+    const i=nearest(e.clientX-plot.getBoundingClientRect().left);
+    if(i>=0 && i!==cursor)showCursor(i);
+  }
+  plot.onpointermove=point;plot.onpointerdown=point;plot.onpointerleave=clearCursor;
+  plot.onkeydown=e=>{
+    if(e.key==="Escape"){clearCursor();return;}
+    if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
+    e.preventDefault();
+    const i=cursor<0 ? (e.key==="ArrowLeft" ? view.ticks.length-1 : 0) : cursor+(e.key==="ArrowRight" ? 1 : -1);
+    showCursor(Math.max(0,Math.min(view.ticks.length-1,i)));
+  };
+  render();
+  new ResizeObserver(draw).observe(plot);
+}
+initialize();
+</script>
+</body>
+</html>
