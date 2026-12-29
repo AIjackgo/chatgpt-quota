@@ -110,3 +110,7 @@ macos/      macOS 原生移植版（Swift / SwiftUI）源码、构建与打包�
 ## 第三方资源
 
 - `source/Assets/OrangeCat.glb`：Vuena 的 *Free Low-Poly Animals* 中的 `animal_cat.glb`（CC0 1.0），许可与出处见 [`source/Assets/OrangeCat-LICENSE.txt`](source/Assets/OrangeCat-LICENSE.txt)。
+
+## 许可
+
+本项目代码以 [MIT License](LICENSE) 发布。
