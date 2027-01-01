@@ -430,7 +430,7 @@ namespace ChatGPTQuota
         public void Dispose() { }
     }
 
-    sealed class CodexQueueSession : IQueueSession
+    sealed partial class CodexQueueSession : IQueueSession
     {
         readonly string path;
         ThreadRpc rpc;

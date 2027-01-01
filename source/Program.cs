@@ -20,8 +20,8 @@ using Drawing = System.Drawing;
 
 [assembly: System.Reflection.AssemblyTitle("ChatGPT Quota Widget")]
 [assembly: System.Reflection.AssemblyProduct("ChatGPT Quota Widget")]
-[assembly: System.Reflection.AssemblyVersion("1.10.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.10.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.11.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.11.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace ChatGPTQuota
@@ -96,6 +96,11 @@ namespace ChatGPTQuota
         [STAThread]
         public static void Main(string[] args)
         {
+            if (args.Contains("--mux-serve") || args.Contains("--mux-enable") || args.Contains("--mux-disable") || args.Contains("--mux-status"))
+            {
+                Environment.ExitCode = MuxCli.Run(args);
+                return;
+            }
             bool demo = args.Contains("--demo");
             if (!args.Contains("--desktop") && LaunchFromDesktop(demo)) return;
             using (var instance = new Mutex(false, demo ? @"Local\ChatGPTQuotaWidgetDemo" : @"Local\ChatGPTQuotaWidget"))
@@ -184,6 +189,7 @@ namespace ChatGPTQuota
             tray.BalloonTipClicked += delegate { Reveal(); };
             if (demo) LoadDemo();
             InitializeQueue();
+            StartMuxGatewayIfEnabled();
             clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             clock.Tick += delegate { Tick(); };
             hovering = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
@@ -270,6 +276,19 @@ namespace ChatGPTQuota
             menu.Items.Add("让小猫跳舞", null, delegate { RequestPetDance(); }).Enabled = SystemParameters.ClientAreaAnimation;
             menu.Items.Add("灵感暂存", null, delegate { OpenIdeas(); });
             menu.Items.Add("自动化任务中心", null, delegate { OpenTasks(); });
+            var mux = new Forms.ToolStripMenuItem("Codex 多模型");
+            mux.DropDownOpening += delegate {
+                foreach (Forms.ToolStripItem entry in mux.DropDownItems.Cast<Forms.ToolStripItem>().ToArray())
+                    entry.Dispose();
+                mux.DropDownItems.Clear();
+                bool on = !demo && MuxFiles.ReadState().Enabled;
+                mux.DropDownItems.Add(new Forms.ToolStripMenuItem(on ? "已启用 · 点击停用" : "启用多模型（一键生效）", null,
+                    delegate { if (on) DisableMuxModels(); else EnableMuxModels(); }));
+                mux.DropDownItems.Add(new Forms.ToolStripMenuItem("模型配置…", null, delegate { OpenMuxWindow(); }));
+                mux.DropDownItems.Add(new Forms.ToolStripMenuItem("重启 Codex 使配置生效", null, delegate { RestartCodexApp(); }));
+            };
+            mux.DropDownItems.Add("正在读取状态…");
+            menu.Items.Add(mux);
             menu.Items.Add("连接诊断", null, delegate { ShowConnection(); });
             var reminders = new Forms.ToolStripMenuItem("额度恢复提醒");
             reminders.DropDownOpening += delegate {
@@ -778,6 +797,13 @@ namespace ChatGPTQuota
             menu.Items.Add(Menu("清除共享额度标注", delegate { confirmed = null; Render(); }, !demo && HasSharedLabel));
             menu.Items.Add(Menu("官方用量说明", delegate { Browse(Codex.UsageLink); }));
             menu.Items.Add(Menu("打开官方用量页面 ↗", delegate { Browse(Codex.UsageSettingsLink); }));
+            var mux = new MenuItem { Header = "Codex 多模型" };
+            bool muxOn = !demo && MuxFiles.ReadState().Enabled;
+            mux.Items.Add(Menu(muxOn ? "已启用 · 点击停用" : "启用多模型（一键生效）",
+                delegate { if (muxOn) DisableMuxModels(); else EnableMuxModels(); }, !demo, muxOn));
+            mux.Items.Add(Menu("模型配置…", OpenMuxWindow, !demo));
+            mux.Items.Add(Menu("重启 Codex 使配置生效", RestartCodexApp, !demo));
+            menu.Items.Add(mux);
             menu.Items.Add(Menu("连接诊断…", ShowConnection));
             if (connectionError != null && connectionError.Kind == ConnectionFailure.SignedOut && connectionError.Installation != null)
                 menu.Items.Add(Menu("用 ChatGPT 登录 Codex…", LoginToCodex, !loginInProgress));

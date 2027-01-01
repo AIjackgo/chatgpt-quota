@@ -1,9 +1,9 @@
 # ChatGPTQuota — ChatGPT / Codex 额度悬浮窗
 
-把本机 ChatGPT（Codex）账号的剩余额度做成一个常驻桌面的悬浮小窗：显示 **5 小时额度 / 周额度**、重置时间、用量历史与 HTML 报告，并附带 **额度恢复提醒**、**续航预估**、**灵感暂存**、**自动化任务中心** 和 **3D 橘猫桌宠**。
+把本机 ChatGPT（Codex）账号的剩余额度做成一个常驻桌面的悬浮小窗：显示 **5 小时额度 / 周额度**、重置时间、用量历史与 HTML 报告，并附带 **额度恢复提醒**、**续航预估**、**灵感暂存**、**自动化任务中心**、**Codex 多模型网关** 和 **3D 橘猫桌宠**。
 
 - Windows 版：C# / WPF，基于系统自带的 .NET Framework 4.8，`source/build.ps1` 一键重建，无需管理员权限。
-- macOS 版：Swift + SwiftUI / AppKit 原生移植（已移植悬浮窗、迷你模式、详情、菜单栏、30 天用量历史与 HTML 报告、灵感暂存、演示模式；自动化任务中心与 3D 桌宠未移植）。
+- macOS 版：Swift + SwiftUI / AppKit 原生移植（已移植悬浮窗、迷你模式、详情、菜单栏、30 天用量历史与 HTML 报告、灵感暂存、演示模式；自动化任务中心、Codex 多模型与 3D 桌宠未移植）。
 
 > 第三方公益性质工具，与 OpenAI 无关联。额度数据来自本机已登录的官方 Codex 运行时（ChatGPT 桌面版内置 CLI 或独立安装的 `codex`）。
 
@@ -44,6 +44,14 @@
 - 执行记录位于 `%LOCALAPPDATA%\ChatGPTQuota\runs`（按月份 JSON，保留 30 天，仅脱敏摘要）；可导出当前任务的脱敏 HTML + CSV 报告。
 - 提供演示模式（`演示模式.cmd`），与正式数据完全隔离，不发送真实消息。
 
+**Codex 多模型（Windows，1.11.1 新增）**
+- 悬浮窗内置一个本地网关（默认 `127.0.0.1:18790`，只监听回环地址），向 Codex 暴露名为 `codex-mux` 的 provider：选官方模型时连同 Codex 自己的登录头原样转发到 ChatGPT 后端；选自定义模型时转发到配置的上游。
+- 右键菜单「Codex 多模型 → 模型配置…」可维护任意 OpenAI 兼容模型：模型 ID、上游 Base URL、API Key、协议（`responses` 直通或 `chat/completions` 桥接）、额外请求头与排序。桥接会把 Codex 的 Responses 请求（含工具调用）转成 Chat Completions，再把流式结果还原成 Responses 事件，第三方模型也能在 Codex 里调用工具。
+- 「启用多模型（一键生效）」先备份 `~/.codex/config.toml` 为 `config.toml.bak-cqmux-<时间戳>`，再写入 `model_provider = "codex-mux"` 和 provider 段；「停用」还原 `model_provider` 并删除该段，不影响文件里的其他设置。改动需重启 Codex，菜单里可以直接重启。
+- 模型清单保存在 `%LOCALAPPDATA%\ChatGPTQuota\models.json`（API Key 为明文），开关状态在 `mux-state.json`，请求摘要日志在 `mux.log`。
+- 命令行：`ChatGPTQuota.exe --mux-enable [--port N]`、`--mux-disable`、`--mux-status`、`--mux-serve`（前台运行网关，便于排障）。
+- 程序不内置任何模型：首次启用前需在「模型配置…」里自行添加至少一个模型。
+
 **额度小宠物**
 - 桌面 3D 橘白小猫（CC0 模型，见 `source/Assets/OrangeCat-LICENSE.txt`），带待机 / 走路 / 坐下 / 睡觉 / 跳舞动画；空闲时跟随鼠标横向移动，可右键切换「完全自由行走」。
 
@@ -52,6 +60,7 @@
 ## 环境要求
 
 - Windows 10 / 11，系统自带 .NET Framework 4.8；本机有已登录同一 ChatGPT 账号的 Codex 运行时（ChatGPT 桌面版内置 CLI，或独立安装的 `codex` CLI：<https://developers.openai.com/codex/cli/>）。
+- Codex 多模型需要本机存在 `~/.codex/config.toml`（ChatGPT / Codex 桌面版首次启动后生成）；启用时会修改该文件并自动备份，停用可还原。
 - macOS 14.0 Sonoma 或更新；本机装有 ChatGPT 桌面版或已登录的 `codex` CLI。
 
 程序自带「连接诊断」，可区分找不到程序、启动失败、版本不支持、登录状态和额度接口错误。
@@ -90,6 +99,7 @@ bash build.sh && CHATGPTQUOTA_DATA_DIR=/tmp/cqselftest build/ChatGPTQuota.app/Co
 | `RunPet.ps1` | 小猫行走 |
 | `RunTaskWindowRender.ps1` / `RunTaskWorkflow.ps1` | 任务窗口渲染与工作流 |
 | `RunRealE2E.ps1` | 真实 Codex 端到端验证（需显式传入本机 codex.exe 与全新空目录，使用隔离队列，不读写正式队列） |
+| `RunMux.ps1` | Codex 多模型配置：在临时目录验证启用 / 停用对 `config.toml` 的改写、备份、重复启用与模型读写 |
 
 ## 目录结构
 
@@ -104,6 +114,7 @@ macos/      macOS 原生移植版（Swift / SwiftUI）源码、构建与打包�
 ## 数据与隐私
 
 - 设置与数据都在本机：Windows 为 `%LOCALAPPDATA%\ChatGPTQuota\`（`settings.json`、`ideas.json`、`queue.json`、`history/`、`runs/`），macOS 为 `~/Library/Application Support/ChatGPTQuota/`。
+- Codex 多模型的模型清单在 `models.json`，其中 API Key 为明文；`mux.log` 只记录模型、状态码、token 数和最多 180 字符的上游错误摘要，不记录对话正文。网关只监听 `127.0.0.1`。
 - 自动化任务的提示词使用当前 Windows 用户的 DPAPI 加密保存，换用户或迁移设备后需要重新确认。
 - 程序不上传任何数据；归档的执行记录只保留脱敏摘要（状态、时间、额度快照），不保存完整回复与提示词原文。
 
